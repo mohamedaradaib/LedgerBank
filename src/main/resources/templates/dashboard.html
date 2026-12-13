@@ -26,7 +26,7 @@
 <main class="dashboard-container">
     <header class="welcome-row">
         <div>
-            <div class="eyebrow">Personal banking</div>
+            <div class="eyebrow">Small business cash flow</div>
             <h1>Welcome back, <span th:text="${account.username}"></span></h1>
         </div>
         <div class="total-balance">
@@ -44,6 +44,28 @@
             <span>Savings account</span>
             <strong>$<span th:text="${savingsBalance}"></span></strong>
         </div>
+    </section>
+
+    <section class="cash-flow-section" aria-label="Monthly cash flow">
+        <div class="cash-flow-heading">
+            <h2>Cash flow</h2>
+            <span th:text="${#temporals.format(cashFlowMonth, 'MMMM yyyy')}">Month</span>
+        </div>
+        <div class="cash-flow-details">
+            <div class="balance-card">
+                <span>Money in</span>
+                <strong>$<span th:text="${#numbers.formatDecimal(cashFlow.income, 1, 'COMMA', 2, 'POINT')}"></span></strong>
+            </div>
+            <div class="balance-card">
+                <span>Money out</span>
+                <strong>$<span th:text="${#numbers.formatDecimal(cashFlow.expenses, 1, 'COMMA', 2, 'POINT')}"></span></strong>
+            </div>
+            <div class="balance-card">
+                <span>Net cash flow</span>
+                <strong>$<span th:text="${#numbers.formatDecimal(cashFlow.net, 1, 'COMMA', 2, 'POINT')}"></span></strong>
+            </div>
+        </div>
+        <p class="cash-flow-note">Deposits, withdrawals, and transfers to other members are counted; transfers between your accounts are excluded.</p>
     </section>
 
     <section aria-labelledby="actions-title">

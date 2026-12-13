@@ -2,6 +2,7 @@ package com.example.bankapp.service;
 
 import com.example.bankapp.model.Account;
 import com.example.bankapp.model.AccountType;
+import com.example.bankapp.model.CashFlowSummary;
 import com.example.bankapp.model.Transaction;
 import com.example.bankapp.repository.AccountRepository;
 import com.example.bankapp.repository.TransactionRepository;
@@ -17,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class AccountService implements UserDetailsService {
@@ -115,6 +118,26 @@ public class AccountService implements UserDetailsService {
 
     public List<Transaction> getTransactionHistory(Account account) {
         return transactionRepository.findByAccountId(account.getId());
+    }
+
+    public CashFlowSummary getCashFlowSummary(Account account, YearMonth month) {
+        LocalDateTime monthStart = month.atDay(1).atStartOfDay();
+        LocalDateTime nextMonthStart = month.plusMonths(1).atDay(1).atStartOfDay();
+        BigDecimal income = BigDecimal.ZERO;
+        BigDecimal expenses = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactionRepository
+                .findByAccountIdAndTimestampGreaterThanEqualAndTimestampLessThan(
+                        account.getId(), monthStart, nextMonthStart)) {
+            String type = transaction.getType().toLowerCase(Locale.ROOT);
+            if (type.startsWith("deposit") || type.contains("transfer in")) {
+                income = income.add(transaction.getAmount());
+            } else if (type.startsWith("withdrawal") || type.contains("transfer out")) {
+                expenses = expenses.add(transaction.getAmount());
+            }
+        }
+
+        return new CashFlowSummary(income, expenses, income.subtract(expenses));
     }
 
     public List<Transaction> searchTransactionHistory(Account account, String searchTerm, String transactionType,

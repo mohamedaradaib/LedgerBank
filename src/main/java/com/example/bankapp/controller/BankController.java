@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -30,9 +31,12 @@ public class BankController {
     public String dashboard(Model model) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         Account account = accountService.findAccountByUsername(username);
+        YearMonth currentMonth = YearMonth.now();
         model.addAttribute("account", account);
         model.addAttribute("checkingBalance", accountService.getBalanceForType(account, AccountType.CHECKING));
         model.addAttribute("savingsBalance", accountService.getBalanceForType(account, AccountType.SAVINGS));
+        model.addAttribute("cashFlow", accountService.getCashFlowSummary(account, currentMonth));
+        model.addAttribute("cashFlowMonth", currentMonth);
         return "dashboard";
     }
 
@@ -176,9 +180,12 @@ public class BankController {
     }
 
     private void addDashboardAttributes(Model model, Account account) {
+        YearMonth currentMonth = YearMonth.now();
         model.addAttribute("account", account);
         model.addAttribute("checkingBalance", accountService.getBalanceForType(account, AccountType.CHECKING));
         model.addAttribute("savingsBalance", accountService.getBalanceForType(account, AccountType.SAVINGS));
+        model.addAttribute("cashFlow", accountService.getCashFlowSummary(account, currentMonth));
+        model.addAttribute("cashFlowMonth", currentMonth);
     }
 
 }

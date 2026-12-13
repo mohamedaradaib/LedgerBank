@@ -10,6 +10,8 @@ import java.util.List;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     List<Transaction> findByAccountId(Long accountId);
+    List<Transaction> findByAccountIdAndTimestampGreaterThanEqualAndTimestampLessThan(
+            Long accountId, LocalDateTime fromDate, LocalDateTime toDateExclusive);
 
         @Query("""
                         SELECT transaction FROM Transaction transaction

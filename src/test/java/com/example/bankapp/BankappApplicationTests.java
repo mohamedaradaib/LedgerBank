@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.UUID;
 
 import com.example.bankapp.model.AccountType;
@@ -52,6 +53,47 @@ class BankappApplicationTests {
 				.anyMatch(transaction -> transaction.getType().contains("Transfer Out")));
 		assertTrue(accountService.getTransactionHistory(recipient).stream()
 				.anyMatch(transaction -> transaction.getType().contains("Transfer In")));
+	}
+
+	@Test
+	void monthlyCashFlowCountsExternalActivityButExcludesInternalTransfers() {
+		String username = "cash-flow-test-" + UUID.randomUUID();
+		String recipientUsername = "cash-flow-recipient-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		accountService.registerAccount(recipientUsername, "test-password");
+
+		accountService.deposit(account, AccountType.CHECKING, new BigDecimal("100.00"));
+		account = accountService.findAccountByUsername(username);
+		accountService.withdraw(account, AccountType.CHECKING, new BigDecimal("20.00"));
+		account = accountService.findAccountByUsername(username);
+		accountService.transferBetween(account, AccountType.CHECKING, AccountType.SAVINGS,
+				new BigDecimal("10.00"));
+		account = accountService.findAccountByUsername(username);
+		accountService.transferAmount(account, AccountType.CHECKING, recipientUsername,
+				AccountType.CHECKING, new BigDecimal("15.00"));
+
+		var summary = accountService.getCashFlowSummary(accountService.findAccountByUsername(username),
+				YearMonth.now());
+		assertEquals(0, new BigDecimal("100.00").compareTo(summary.income()));
+		assertEquals(0, new BigDecimal("35.00").compareTo(summary.expenses()));
+		assertEquals(0, new BigDecimal("65.00").compareTo(summary.net()));
+	}
+
+	@Test
+	@SuppressWarnings("null")
+	void dashboardRendersMonthlyCashFlowSummary() throws Exception {
+		String username = "cash-flow-dashboard-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		accountService.deposit(account, AccountType.CHECKING, new BigDecimal("23.00"));
+
+		mockMvc.perform(get("/dashboard").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("Small business cash flow")))
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("Net cash flow")))
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("23.00</span>")));
 	}
 
 	@Test
