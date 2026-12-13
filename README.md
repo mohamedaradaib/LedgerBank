@@ -1,6 +1,6 @@
 # LedgerBank
 
-A bank application built with Java, Spring Boot, and MySQL that simulates real world financial operations such as account management, deposits, withdrawals, transfers, and transaction tracking.
+LedgerBank is a small-business cash-flow demo built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow. The project is aimed at the finance and insurance ecosystem that is a major part of the Des Moines metro, while also demonstrating financial workflows useful to local service businesses.
 
 ## Features
 - User registration and login
@@ -10,7 +10,10 @@ A bank application built with Java, Spring Boot, and MySQL that simulates real w
 - Transfers between account types and between users
 - Transaction history viewing
 - Transaction search and filtering by description, type, and date range
+- Monthly cash-flow summary that counts external activity and excludes transfers between a user's own accounts
 - Authenticated password changes
+
+The app uses simulated transactions; it does not connect to real banks or process real money.
 
 ## Tech Stack
 - Java
@@ -21,7 +24,11 @@ A bank application built with Java, Spring Boot, and MySQL that simulates real w
 - Maven
 
 ## How It Works
-The application follows a simple banking workflow: a user creates an account and logs in with secure credentials, the system validates the session and grants access to the dashboard, and the user can then view balances, deposit funds, withdraw money, or transfer funds between accounts. Every action is recorded as a transaction in the database. The dashboard presents total, checking, and savings balances alongside forms for banking operations; transaction history is available on a separate page. This is implemented using Spring Boot for the backend, Spring Security for authentication, JPA for database access, and Thymeleaf for the web interface.
+The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every operation is recorded as a transaction. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date. Transfers between a user's checking and savings accounts do not count as income or expenses, avoiding double-counting internal movement.
+
+## Portfolio focus
+
+Alongside the collaborative editor and team workflow tracker, LedgerBank adds a distinct business domain and Java/Spring experience: authenticated user flows, relational persistence, transactional balance updates, and financial reporting. It is a portfolio prototype rather than accounting or banking software.
 
 ## Getting Started
 ### Prerequisites
