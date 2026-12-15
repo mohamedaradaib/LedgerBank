@@ -65,15 +65,6 @@ Alongside the collaborative editor and team workflow tracker, LedgerBank adds a 
 ## Live Demo
 
 ## Screenshots
-![alt text](image.png)
-
-![alt text](image-1.png)
-
-![alt text](image-2.png)
-
-![alt text](image-3.png)
-
-![alt text](image-4.png)
 
 ## License
 Distributed under the MIT License. See [LICENSE](./LICENSE) for more information
