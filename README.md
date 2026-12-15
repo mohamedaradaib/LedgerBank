@@ -1,6 +1,6 @@
 # LedgerBank
 
-LedgerBank is a small-business cash-flow demo built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow. The project is aimed at the finance and insurance ecosystem that is a major part of the Des Moines metro, while also demonstrating financial workflows useful to local service businesses.
+LedgerBank is a small-business cash-flow application built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow. The project is aimed at the finance and insurance ecosystem, while also demonstrating financial workflows useful to local service businesses.
 
 ## Features
 - User registration and login
