@@ -63,7 +63,6 @@ Alongside the collaborative editor and team workflow tracker, LedgerBank adds a 
    ```
 
 ## Live Demo
-[https://ledgerbank-production.up.railway.app/](https://ledgerbank-production.up.railway.app/)
 
 ## Screenshots
 ![alt text](image.png)
