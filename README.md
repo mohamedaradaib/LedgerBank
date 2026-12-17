@@ -13,8 +13,6 @@ A banking application built with Java and Spring Boot. It models account operati
 - Monthly cash-flow summary that counts external activity and excludes transfers between a user's own accounts
 - Authenticated password changes
 
-The app uses simulated transactions; it does not connect to real banks or process real money.
-
 ## Tech Stack
 - Java
 - Spring Boot
