@@ -47,7 +47,7 @@ Alongside the collaborative editor and team workflow tracker, LedgerBank adds a 
    ```
    Then, from the project root, run `mysql -u root -p bankdb < src/main/resources/static/mysql/SQLScript.txt`.
 
-3. Set `DB_USERNAME` and `DB_PASSWORD` in your environment. Optionally set `DB_URL` if MySQL is not at `localhost:3306/bankdb`.
+3. Set `DB_USERNAME` and `DB_PASSWORD` in your environment. Optionally set `DB_URL` if MySQL is not at `localhost.
 
 ### Run the application:
 1. Run command in terminal:
@@ -56,11 +56,6 @@ Alongside the collaborative editor and team workflow tracker, LedgerBank adds a 
    ```
 
    To run with MySQL, activate the `mysql` profile: `SPRING_PROFILES_ACTIVE=mysql ./mvnw spring-boot:run`.
-
-2. Then open the Springboot localhost URL:
-   ```
-   http://localhost:8080
-   ```
 
 ## Live Demo
 
