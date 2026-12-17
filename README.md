@@ -1,6 +1,6 @@
 # LedgerBank
 
-LedgerBank is a small-business cash-flow application built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow. The project is aimed at the finance and insurance ecosystem, while also demonstrating financial workflows useful to local service businesses.
+A banking application built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow.
 
 ## Features
 - User registration and login
@@ -25,10 +25,6 @@ The app uses simulated transactions; it does not connect to real banks or proces
 
 ## How It Works
 The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every operation is recorded as a transaction. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date. Transfers between a user's checking and savings accounts do not count as income or expenses, avoiding double-counting internal movement.
-
-## Portfolio focus
-
-Alongside the collaborative editor and team workflow tracker, LedgerBank adds a distinct business domain and Java/Spring experience: authenticated user flows, relational persistence, transactional balance updates, and financial reporting. It is a portfolio prototype rather than accounting or banking software.
 
 ## Getting Started
 ### Prerequisites
