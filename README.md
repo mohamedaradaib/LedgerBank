@@ -28,7 +28,7 @@ The application follows a simple account workflow: a user creates an account and
 
 ## Getting Started
 ### Prerequisites
-- MySQL only if using the optional MySQL profile
+- MySQL
 
 ### Installation
 1. Clone the repository:
