@@ -39,7 +39,7 @@ The application follows a simple account workflow: a user creates an account and
    ```sql
    CREATE DATABASE database;
    ```
-   Then, from the project root, run `mysql -u root -p bankdb < src/main/resources/static/mysql/SQLScript.txt`.
+   Then, from the project root, run `mysql -u root -p database < src/main/resources/static/mysql/SQLScript.txt`.
 
 3. Set `DB_USERNAME` and `DB_PASSWORD` in your environment. Optionally set `DB_URL` if MySQL is not at `localhost.
 
