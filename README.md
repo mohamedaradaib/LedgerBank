@@ -37,7 +37,7 @@ The application follows a simple account workflow: a user creates an account and
 
 2. By default, the app uses an in-memory H2 database for local development. To use local MySQL, create the database and tables:
    ```sql
-   CREATE DATABASE bankdb;
+   CREATE DATABASE database;
    ```
    Then, from the project root, run `mysql -u root -p bankdb < src/main/resources/static/mysql/SQLScript.txt`.
 
