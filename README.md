@@ -31,25 +31,25 @@ The application follows a simple account workflow: a user creates an account and
 ### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/mohamedaradaib/LedgerBank.git
-   cd LedgerBank
+   git clone https://github.com/mohamedaradaib/LedgerBank.git && cd LedgerBank
    ```
-
-2. By default, the app uses an in-memory H2 database for local development. To use local MySQL, create the database and tables:
-   ```sql
-   CREATE DATABASE database;
+2. Create the database and load its schema:
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE bankdb"
+   mysql -u root -p bankdb < src/main/resources/static/mysql/SQLScript.txt
    ```
-   Then, from the project root, run `mysql -u root -p database < src/main/resources/static/mysql/SQLScript.txt`.
-
-3. Set `DB_USERNAME` and `DB_PASSWORD` in your environment. Optionally set `DB_URL` if MySQL is not at `localhost.
+3. Set these database connection variables and activate the `mysql` profile:
+   ```text
+   DB_URL=jdbc:mysql://<MYSQL_HOST>:<MYSQL_PORT>/bankdb
+   DB_USERNAME=<MYSQL_USER>
+   DB_PASSWORD=<MYSQL_PASSWORD>
+   DB_DIALECT=org.hibernate.dialect.MySQLDialect
+   ```
 
 ### Run the application:
-1. Run command in terminal:
-   ```
-   ./mvnw spring-boot:run
-   ```
-
-   To run with MySQL, activate the `mysql` profile: `SPRING_PROFILES_ACTIVE=mysql ./mvnw spring-boot:run`.
+```bash
+./mvnw spring-boot:run
+```
 
 ## Live Demo
 
