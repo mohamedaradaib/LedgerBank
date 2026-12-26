@@ -1,6 +1,6 @@
 # LedgerBank
 
-LedgerBank is a Java and Spring Boot banking application for managing checking and savings accounts, deposits, withdrawals, and transactions.
+LedgerBank is a finance application for managing checking and savings accounts, deposits, withdrawals, and transactions.
 
 ## Features
 - Account registration and secure sign-in
@@ -21,7 +21,7 @@ LedgerBank is a Java and Spring Boot banking application for managing checking a
 - Maven
 
 ## How It Works
-The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every operation is recorded as a transaction. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date. Transfers between a user's checking and savings accounts do not count as income or expenses, avoiding double-counting internal movement.
+The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every operation is recorded as a transaction. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date.
 
 ## Getting Started
 ### Prerequisites
