@@ -1,23 +1,22 @@
 # LedgerBank
 
-A banking application built with Java and Spring Boot. It models account operations and provides a monthly view of money in, money out, and net cash flow.
+LedgerBank is a Java and Spring Boot banking application for managing checking and savings accounts, deposits, withdrawals, and transactions.
 
 ## Features
-- User registration and login
-- Secure account access using Spring Security
-- Balance tracking for checking and savings accounts
-- Deposit and withdrawal operations
-- Transfers between account types and between users
-- Transaction history viewing
-- Transaction search and filtering by description, type, and date range
-- Monthly cash-flow summary that counts external activity and excludes transfers between a user's own accounts
-- Authenticated password changes
+- Account registration and secure sign-in
+- Checking and savings account balance tracking
+- Funds deposited into or withdrawn from accounts
+- Internal transfers between account types
+- Member-to-member fund transfers
+- Password changes for signed-in users
+- Full transaction history with search and filtering
+- Monthly cash-flow reporting with net income and expenses
 
 ## Tech Stack
 - Java
 - Spring Boot
 - Thymeleaf
-- MySQL
+- PostgreSQL
 - Bootstrap
 - Maven
 
@@ -26,25 +25,26 @@ The application follows a simple account workflow: a user creates an account and
 
 ## Getting Started
 ### Prerequisites
-- MySQL
+- PostgreSQL
 
 ### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/mohamedaradaib/LedgerBank.git && cd LedgerBank
+   git clone https://github.com/mohamedaradaib/LedgerBank.git 
+   cd LedgerBank
    ```
-2. Create the database and load its schema:
+2. Set up PostgreSQL:
    ```bash
-   mysql -u root -p -e "CREATE DATABASE bankdb"
-   mysql -u root -p bankdb < src/main/resources/static/mysql/SQLScript.txt
+   createuser -P database
+   createdb -O database database
    ```
-3. Set these database connection variables and activate the `mysql` profile:
+3. Set the database credentials:
    ```text
-   DB_URL=jdbc:mysql://<MYSQL_HOST>:<MYSQL_PORT>/bankdb
-   DB_USERNAME=<MYSQL_USER>
-   DB_PASSWORD=<MYSQL_PASSWORD>
-   DB_DIALECT=org.hibernate.dialect.MySQLDialect
+   DB_URL=jdbc:postgresql://<POSTGRES_HOST>:<POSTGRES_PORT>/database
+   DB_USERNAME=database
+   DB_PASSWORD=<POSTGRES_PASSWORD>
    ```
+   Configure PostgreSQL with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, then run `docker compose up --build`.
 
 ### Run the application:
 ```bash
