@@ -47,6 +47,10 @@ public class AccountService implements UserDetailsService {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Username is required");
         }
+        username = username.trim();
+        if (username.isEmpty()) {
+            throw new IllegalArgumentException("Username is required");
+        }
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("Password must be at least 8 characters");
         }
@@ -169,6 +173,14 @@ public class AccountService implements UserDetailsService {
         initializeBalances(fromAccount);
         if (getBalanceForType(fromAccount, fromType).compareTo(amount) < 0) {
             throw new RuntimeException("Insufficient funds in " + fromType.getDisplayName());
+        }
+
+        if (toUsername == null || toUsername.isBlank()) {
+            throw new RuntimeException("Recipient account not found");
+        }
+        toUsername = toUsername.trim();
+        if (toUsername.equalsIgnoreCase(fromAccount.getUsername())) {
+            throw new RuntimeException("Cannot transfer to your own account");
         }
 
         Account toAccount = accountRepository.findByUsername(toUsername)
