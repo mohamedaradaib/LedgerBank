@@ -31,18 +31,18 @@
         </div>
         <div class="total-balance">
             <small>Total balance</small>
-            <strong>$<span th:text="${account.balance}"></span></strong>
+            <strong>$<span th:text="${#numbers.formatDecimal(account.balance, 1, 'COMMA', 2, 'POINT')}"></span></strong>
         </div>
     </header>
 
     <section class="account-details" aria-label="Account balances">
         <div class="balance-card">
             <span>Checking account</span>
-            <strong>$<span th:text="${checkingBalance}"></span></strong>
+            <strong>$<span th:text="${#numbers.formatDecimal(checkingBalance, 1, 'COMMA', 2, 'POINT')}"></span></strong>
         </div>
         <div class="balance-card">
             <span>Savings account</span>
-            <strong>$<span th:text="${savingsBalance}"></span></strong>
+            <strong>$<span th:text="${#numbers.formatDecimal(savingsBalance, 1, 'COMMA', 2, 'POINT')}"></span></strong>
         </div>
     </section>
 
