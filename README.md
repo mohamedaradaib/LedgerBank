@@ -1,16 +1,16 @@
 # LedgerBank
 
-LedgerBank is a finance application for managing checking and savings accounts, deposits, withdrawals, and transactions.
+Finance application for managing secure member accounts, separate checking and savings balances, deposits, categorized withdrawals, transfers, transaction history, and monthly cash-flow reports.
 
 ## Features
 - Account registration and secure sign-in
 - Checking and savings account balance tracking
 - Funds deposited into or withdrawn from accounts
-- Internal transfers between account types
 - Member-to-member fund transfers
 - Password changes for signed-in users
 - Full transaction history with search and filtering
 - Monthly cash-flow reporting with net income and expenses
+- Expense categories with a monthly category-based spending summary
 
 ## Tech Stack
 - Java
