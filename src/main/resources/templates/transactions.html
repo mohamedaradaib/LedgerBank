@@ -66,20 +66,22 @@
             <tr>
                 <th scope="col">Reference</th>
                 <th scope="col">Description</th>
+                <th scope="col">Category</th>
                 <th scope="col">Amount</th>
                 <th scope="col">Date</th>
             </tr>
             </thead>
             <tbody>
             <tr th:if="${#lists.isEmpty(transactions) and searchTerm == '' and selectedType == 'ALL' and fromDate == '' and toDate == ''}">
-                <td class="history-empty" colspan="4">No transactions yet. Make a deposit to get started.</td>
+                <td class="history-empty" colspan="5">No transactions yet. Make a deposit to get started.</td>
             </tr>
             <tr th:if="${#lists.isEmpty(transactions) and (searchTerm != '' or selectedType != 'ALL' or fromDate != '' or toDate != '')}">
-                <td class="history-empty" colspan="4">No transactions match these filters.</td>
+                <td class="history-empty" colspan="5">No transactions match these filters.</td>
             </tr>
             <tr th:each="transaction : ${transactions}" th:with="isCredit=${transaction.type.startsWith('Deposit') or transaction.type.contains('Transfer In')}">
                 <td th:text="${transaction.id}"></td>
                 <td th:text="${transaction.type}"></td>
+                <td th:text="${transaction.type.startsWith('Withdrawal') ? transaction.category.displayName : '—'}"></td>
                 <td th:classappend="${isCredit ? 'amount-credit' : 'amount-debit'}"
                     th:text="${(isCredit ? '+$' : '-$') + #numbers.formatDecimal(transaction.amount, 1, 'COMMA', 2, 'POINT')}"></td>
                 <td th:text="${transaction.timestamp}"></td>

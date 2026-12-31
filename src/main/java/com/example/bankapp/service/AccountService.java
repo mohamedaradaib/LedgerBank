@@ -3,6 +3,7 @@ package com.example.bankapp.service;
 import com.example.bankapp.model.Account;
 import com.example.bankapp.model.AccountType;
 import com.example.bankapp.model.CashFlowSummary;
+import com.example.bankapp.model.ExpenseCategory;
 import com.example.bankapp.model.Transaction;
 import com.example.bankapp.repository.AccountRepository;
 import com.example.bankapp.repository.TransactionRepository;
@@ -21,8 +22,10 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class AccountService implements UserDetailsService {
@@ -108,6 +111,12 @@ public class AccountService implements UserDetailsService {
 
     @Transactional
     public void withdraw(Account account, AccountType accountType, BigDecimal amount) {
+        withdraw(account, accountType, amount, ExpenseCategory.OTHER);
+    }
+
+    @Transactional
+    public void withdraw(Account account, AccountType accountType, BigDecimal amount,
+                         ExpenseCategory category) {
         validateAmount(amount);
         initializeBalances(account);
         BigDecimal currentBalance = getBalanceForType(account, accountType);
@@ -117,7 +126,7 @@ public class AccountService implements UserDetailsService {
         setBalanceForType(account, accountType, currentBalance.subtract(amount));
         saveWithTotal(account);
         transactionRepository.save(new Transaction(amount,
-                "Withdrawal from " + accountType.getDisplayName(), LocalDateTime.now(), account));
+                "Withdrawal from " + accountType.getDisplayName(), LocalDateTime.now(), account, category));
     }
 
     public List<Transaction> getTransactionHistory(Account account) {
@@ -142,6 +151,22 @@ public class AccountService implements UserDetailsService {
         }
 
         return new CashFlowSummary(income, expenses, income.subtract(expenses));
+    }
+
+    public Map<ExpenseCategory, BigDecimal> getMonthlyExpenseSummary(Account account, YearMonth month) {
+        LocalDateTime monthStart = month.atDay(1).atStartOfDay();
+        LocalDateTime nextMonthStart = month.plusMonths(1).atDay(1).atStartOfDay();
+        Map<ExpenseCategory, BigDecimal> expenses = new EnumMap<>(ExpenseCategory.class);
+
+        for (Transaction transaction : transactionRepository
+                .findByAccountIdAndTimestampGreaterThanEqualAndTimestampLessThan(
+                        account.getId(), monthStart, nextMonthStart)) {
+            if (transaction.getType().toLowerCase(Locale.ROOT).startsWith("withdrawal")) {
+                expenses.merge(transaction.getCategory(), transaction.getAmount(), BigDecimal::add);
+            }
+        }
+
+        return expenses;
     }
 
     public List<Transaction> searchTransactionHistory(Account account, String searchTerm, String transactionType,

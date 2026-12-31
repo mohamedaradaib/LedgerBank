@@ -13,6 +13,7 @@ import java.time.YearMonth;
 import java.util.UUID;
 
 import com.example.bankapp.model.AccountType;
+import com.example.bankapp.model.ExpenseCategory;
 import com.example.bankapp.service.AccountService;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -77,6 +78,25 @@ class BankappApplicationTests {
 		assertEquals(0, new BigDecimal("100.00").compareTo(summary.income()));
 		assertEquals(0, new BigDecimal("35.00").compareTo(summary.expenses()));
 		assertEquals(0, new BigDecimal("65.00").compareTo(summary.net()));
+	}
+
+	@Test
+	void monthlyExpenseSummaryGroupsWithdrawalsAndExcludesTransfers() {
+		String username = "expense-summary-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		accountService.deposit(account, AccountType.CHECKING, new BigDecimal("100.00"));
+		account = accountService.findAccountByUsername(username);
+		accountService.withdraw(account, AccountType.CHECKING, new BigDecimal("12.50"), ExpenseCategory.FOOD);
+		account = accountService.findAccountByUsername(username);
+		accountService.withdraw(account, AccountType.CHECKING, new BigDecimal("7.50"), ExpenseCategory.FOOD);
+		account = accountService.findAccountByUsername(username);
+		accountService.transferBetween(account, AccountType.CHECKING, AccountType.SAVINGS,
+				new BigDecimal("10.00"));
+
+		var expenses = accountService.getMonthlyExpenseSummary(
+				accountService.findAccountByUsername(username), YearMonth.now());
+		assertEquals(0, new BigDecimal("20.00").compareTo(expenses.get(ExpenseCategory.FOOD)));
+		assertEquals(1, expenses.size());
 	}
 
 	@Test
@@ -186,6 +206,34 @@ class BankappApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("+$10.00")))
 				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("amount-credit")));
+	}
+
+	@Test
+	@SuppressWarnings("null")
+	void withdrawalCategoryAppearsInDashboardSummaryAndHistory() throws Exception {
+		String username = "expense-category-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		accountService.deposit(account, AccountType.CHECKING, new BigDecimal("50.00"));
+
+		mockMvc.perform(post("/withdraw")
+					.with(user(username).authorities(() -> "USER"))
+					.with(csrf())
+					.param("amount", "12.50")
+					.param("accountType", "CHECKING")
+					.param("category", "FOOD"))
+				.andExpect(status().is3xxRedirection());
+
+		mockMvc.perform(get("/dashboard").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("Spending by category")))
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("$<span>12.50</span>")));
+
+		mockMvc.perform(get("/transactions").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("Food &amp; dining")));
 	}
 
 	@Test

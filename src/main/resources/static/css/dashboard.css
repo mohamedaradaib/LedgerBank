@@ -52,6 +52,12 @@ body {
 .cash-flow-heading span, .cash-flow-note { color: #d2dbe2; font-size: 12px; }
 .cash-flow-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .cash-flow-note { margin: 10px 0 0; }
+.expense-summary { margin: 0 0 34px; }
+.expense-category-list { overflow: hidden; border: 1px solid var(--dashboard-line); border-radius: 8px; background: rgba(255,255,255,.96); }
+.expense-category-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 18px; color: var(--dashboard-ink); }
+.expense-category-row + .expense-category-row { border-top: 1px solid var(--dashboard-line); }
+.expense-category-row span { color: var(--dashboard-muted); font-size: 13px; }
+.expense-category-row strong { font-size: 14px; }
 
 .actions-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .actions-heading h2 { margin: 0; color: #fff; font: 500 25px Georgia, 'Times New Roman', serif; }

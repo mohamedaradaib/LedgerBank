@@ -2,6 +2,7 @@ package com.example.bankapp.controller;
 
 import com.example.bankapp.model.Account;
 import com.example.bankapp.model.AccountType;
+import com.example.bankapp.model.ExpenseCategory;
 import com.example.bankapp.model.Transaction;
 import com.example.bankapp.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,8 @@ public class BankController {
         model.addAttribute("checkingBalance", accountService.getBalanceForType(account, AccountType.CHECKING));
         model.addAttribute("savingsBalance", accountService.getBalanceForType(account, AccountType.SAVINGS));
         model.addAttribute("cashFlow", accountService.getCashFlowSummary(account, currentMonth));
+        model.addAttribute("categoryExpenses", accountService.getMonthlyExpenseSummary(account, currentMonth));
+        model.addAttribute("expenseCategories", ExpenseCategory.values());
         model.addAttribute("cashFlowMonth", currentMonth);
         return "dashboard";
     }
@@ -79,12 +82,13 @@ public class BankController {
 
     @PostMapping("/withdraw")
     public String withdraw(@RequestParam BigDecimal amount,
-                           @RequestParam(defaultValue = "CHECKING") AccountType accountType, Model model) {
+                           @RequestParam(defaultValue = "CHECKING") AccountType accountType,
+                           @RequestParam(defaultValue = "OTHER") ExpenseCategory category, Model model) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         Account account = accountService.findAccountByUsername(username);
 
         try {
-            accountService.withdraw(account, accountType, amount);
+            accountService.withdraw(account, accountType, amount, category);
         } catch (RuntimeException e) {
             addDashboardAttributes(model, account);
             model.addAttribute("error", e.getMessage());
@@ -185,6 +189,8 @@ public class BankController {
         model.addAttribute("checkingBalance", accountService.getBalanceForType(account, AccountType.CHECKING));
         model.addAttribute("savingsBalance", accountService.getBalanceForType(account, AccountType.SAVINGS));
         model.addAttribute("cashFlow", accountService.getCashFlowSummary(account, currentMonth));
+        model.addAttribute("categoryExpenses", accountService.getMonthlyExpenseSummary(account, currentMonth));
+        model.addAttribute("expenseCategories", ExpenseCategory.values());
         model.addAttribute("cashFlowMonth", currentMonth);
     }
 

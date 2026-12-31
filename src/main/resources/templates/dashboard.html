@@ -68,6 +68,20 @@
         <p class="cash-flow-note">Deposits, withdrawals, and transfers to other members are counted; transfers between your accounts are excluded.</p>
     </section>
 
+    <section class="expense-summary" aria-labelledby="expense-summary-title">
+        <div class="cash-flow-heading">
+            <h2 id="expense-summary-title">Spending by category</h2>
+            <span>This month</span>
+        </div>
+        <div class="expense-category-list" th:if="${!categoryExpenses.isEmpty()}">
+            <div class="expense-category-row" th:each="entry : ${categoryExpenses}">
+                <span th:text="${entry.key.displayName}">Category</span>
+                <strong>$<span th:text="${#numbers.formatDecimal(entry.value, 1, 'COMMA', 2, 'POINT')}"></span></strong>
+            </div>
+        </div>
+        <p class="cash-flow-note" th:if="${categoryExpenses.isEmpty()}">Categorized withdrawals will appear here.</p>
+    </section>
+
     <section aria-labelledby="actions-title">
         <div class="actions-heading">
             <h2 id="actions-title">Move your money</h2>
@@ -104,6 +118,14 @@
                 <div class="form-group">
                     <label for="withdraw-amount">Amount</label>
                     <input id="withdraw-amount" type="number" step="0.01" min="0.01" class="form-control" name="amount" placeholder="0.00" required />
+                </div>
+                <div class="form-group">
+                    <label for="withdraw-category">Expense category</label>
+                    <select id="withdraw-category" class="form-control" name="category">
+                        <option th:each="category : ${expenseCategories}" th:value="${category}"
+                                th:text="${category.displayName}"
+                                th:selected="${category.name() == 'OTHER'}"></option>
+                    </select>
                 </div>
                 <button type="submit" class="btn btn-block btn-ledger-action">Withdraw funds</button>
             </form>

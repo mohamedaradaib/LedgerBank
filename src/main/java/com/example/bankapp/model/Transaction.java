@@ -14,6 +14,8 @@ public class Transaction {
     private BigDecimal amount;
     private String type;
     private LocalDateTime timestamp;
+    @Enumerated(EnumType.STRING)
+    private ExpenseCategory category = ExpenseCategory.OTHER;
 
     @ManyToOne
     @JoinColumn(name = "account_id")
@@ -28,6 +30,12 @@ public class Transaction {
         this.type = type;
         this.timestamp = timestamp;
         this.account = account;
+    }
+
+    public Transaction(BigDecimal amount, String type, LocalDateTime timestamp, Account account,
+                       ExpenseCategory category) {
+        this(amount, type, timestamp, account);
+        this.category = category == null ? ExpenseCategory.OTHER : category;
     }
 
     public Long getId() {
@@ -60,6 +68,14 @@ public class Transaction {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public ExpenseCategory getCategory() {
+        return category == null ? ExpenseCategory.OTHER : category;
+    }
+
+    public void setCategory(ExpenseCategory category) {
+        this.category = category == null ? ExpenseCategory.OTHER : category;
     }
 
     public Account getAccount() {
