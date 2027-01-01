@@ -127,6 +127,23 @@ body.auth-page, body.history-page, body.settings-page {
 .history-table .amount-debit { color: #9b493e; font-weight: 750; }
 .history-empty { padding: 34px 18px !important; color: var(--ledger-muted) !important; text-align: center; }
 .history-main > p a { color: var(--ledger-blue); }
+.invoice-form-card { margin-bottom: 22px; padding: 22px; border: 1px solid var(--ledger-line); border-radius: 8px; background: #fff; color: var(--ledger-ink); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.invoice-form-card h2 { margin: 0 0 18px; font: 500 22px Georgia, 'Times New Roman', serif; }
+.invoice-form { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); align-items: end; gap: 12px; }
+.invoice-form .form-group { margin: 0; }
+.invoice-form label { display: block; margin-bottom: 6px; color: #42515d; font-size: 11px; font-weight: 700; }
+.invoice-form .form-control { min-height: 40px; border-color: #d9e2e8; border-radius: 4px; color: var(--ledger-ink); font-size: 13px; }
+.invoice-form .btn { min-height: 40px; border: 0; border-radius: 4px; background: var(--ledger-dark); color: #fff; font-size: 12px; font-weight: 700; }
+.invoice-form .btn:hover, .invoice-form .btn:focus { background: #284c69; }
+.invoice-error { margin: 0 0 16px; }
+.invoice-table { min-width: 850px; }
+.invoice-description { display: block; margin-top: 3px; color: var(--ledger-muted); font-size: 12px; }
+.invoice-status { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+.invoice-status-open { background: #e8f1f8; color: #315d83; }
+.invoice-status-overdue { background: #fff0ed; color: #9b3428; }
+.invoice-status-paid { background: #e8f5ed; color: #27623c; }
+.invoice-action-complete, .invoice-note { color: var(--ledger-muted); font-size: 12px; }
+.invoice-note { margin-top: 12px; }
 
 @media (max-width: 900px) {
     .auth-layout { grid-template-columns: minmax(0, 430px); justify-content: center; gap: 22px; width: min(430px, calc(100% - 32px)); min-height: 0; margin: 36px auto; }
@@ -152,9 +169,11 @@ body.auth-page, body.history-page, body.settings-page {
     .transaction-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .filter-search, .filter-actions { grid-column: 1 / -1; }
     .history-table thead th, .history-table tbody td { padding: 12px 10px; }
+    .invoice-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 420px) {
     .transaction-filters { grid-template-columns: 1fr; }
     .filter-search, .filter-actions { grid-column: 1; }
+    .invoice-form { grid-template-columns: 1fr; }
 }

@@ -15,6 +15,8 @@ import java.util.UUID;
 import com.example.bankapp.model.AccountType;
 import com.example.bankapp.model.ExpenseCategory;
 import com.example.bankapp.service.AccountService;
+import com.example.bankapp.model.InvoiceStatus;
+import com.example.bankapp.service.InvoiceService;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +35,9 @@ class BankappApplicationTests {
 
 	@Autowired
 	private AccountService accountService;
+
+	@Autowired
+	private InvoiceService invoiceService;
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
@@ -234,6 +239,104 @@ class BankappApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
 						.contains("Food &amp; dining")));
+	}
+
+	@Test
+	@SuppressWarnings("null")
+	void invoiceCanBeCreatedAndMarkedPaidWithoutChangingAccountBalance() throws Exception {
+		String username = "invoice-owner-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		accountService.deposit(account, AccountType.CHECKING, new BigDecimal("125.00"));
+		LocalDate invoiceDate = LocalDate.now();
+		LocalDate dueDate = invoiceDate.plusDays(14);
+
+		mockMvc.perform(post("/invoices")
+					.with(user(username).authorities(() -> "USER"))
+					.with(csrf())
+					.param("clientName", "Acme Studio")
+					.param("description", "Design services")
+					.param("amount", "250.00")
+					.param("invoiceDate", invoiceDate.toString())
+					.param("dueDate", dueDate.toString()))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(result -> assertEquals("/invoices", result.getResponse().getRedirectedUrl()));
+
+		var invoice = invoiceService.getInvoices(account).get(0);
+		assertEquals(InvoiceStatus.OPEN, invoice.getStatus());
+		mockMvc.perform(get("/invoices").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("Acme Studio")))
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("INV-" + invoice.getId())))
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("Open")));
+
+		mockMvc.perform(post("/invoices/" + invoice.getId() + "/mark-paid")
+					.with(user(username).authorities(() -> "USER"))
+					.with(csrf()))
+				.andExpect(status().is3xxRedirection());
+
+		assertEquals(InvoiceStatus.PAID, invoiceService.getInvoices(account).get(0).getStatus());
+		assertEquals(0, new BigDecimal("125.00")
+				.compareTo(accountService.findAccountByUsername(username).getBalance()));
+		assertEquals(1, accountService.getTransactionHistory(account).size());
+	}
+
+	@Test
+	@SuppressWarnings("null")
+	void invoicesArePrivateToTheirOwnerAndRejectInvalidDates() throws Exception {
+		String ownerUsername = "invoice-private-owner-" + UUID.randomUUID();
+		String otherUsername = "invoice-private-other-" + UUID.randomUUID();
+		var owner = accountService.registerAccount(ownerUsername, "test-password");
+		var other = accountService.registerAccount(otherUsername, "test-password");
+		LocalDate invoiceDate = LocalDate.now();
+		var invoice = invoiceService.createInvoice(owner, "Private Client", "Consulting",
+				new BigDecimal("75.00"), invoiceDate, invoiceDate.plusDays(5));
+
+		mockMvc.perform(get("/invoices").with(user(otherUsername).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(!result.getResponse().getContentAsString().contains("Private Client")));
+
+		mockMvc.perform(post("/invoices/" + invoice.getId() + "/mark-paid")
+					.with(user(otherUsername).authorities(() -> "USER"))
+					.with(csrf()))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("Invoice not found")));
+		assertEquals(InvoiceStatus.OPEN, invoiceService.getInvoices(owner).get(0).getStatus());
+
+		mockMvc.perform(post("/invoices")
+					.with(user(otherUsername).authorities(() -> "USER"))
+					.with(csrf())
+					.param("clientName", "Client")
+					.param("description", "Service")
+					.param("amount", "10.00")
+					.param("invoiceDate", invoiceDate.toString())
+					.param("dueDate", invoiceDate.minusDays(1).toString()))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString()
+						.contains("Due date must be on or after the invoice date")));
+		assertTrue(invoiceService.getInvoices(other).isEmpty());
+	}
+
+	@Test
+	@SuppressWarnings("null")
+	void overdueInvoicesCanBeMarkedPaid() throws Exception {
+		String username = "invoice-overdue-" + UUID.randomUUID();
+		var account = accountService.registerAccount(username, "test-password");
+		LocalDate dueDate = LocalDate.now().minusDays(1);
+		var invoice = invoiceService.createInvoice(account, "Late Client", "Past-due service",
+				new BigDecimal("45.00"), dueDate.minusDays(14), dueDate);
+
+		mockMvc.perform(get("/invoices").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("Overdue")));
+
+		mockMvc.perform(post("/invoices/" + invoice.getId() + "/mark-paid")
+					.with(user(username).authorities(() -> "USER"))
+					.with(csrf()))
+				.andExpect(status().is3xxRedirection());
+		mockMvc.perform(get("/invoices").with(user(username).authorities(() -> "USER")))
+				.andExpect(status().isOk())
+				.andExpect(result -> assertTrue(result.getResponse().getContentAsString().contains("Paid")))
+				.andExpect(result -> assertTrue(!result.getResponse().getContentAsString().contains(">Overdue</span>")));
 	}
 
 	@Test

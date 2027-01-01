@@ -1,6 +1,6 @@
 # LedgerBank
 
-Finance application for managing secure member accounts, separate checking and savings balances, deposits, categorized withdrawals, transfers, transaction history, and monthly cash-flow reports.
+Finance application for managing accounts, checking and savings, deposits, withdrawals, transactions, cash-flow reports, and invoices.
 
 ## Features
 - Account registration and secure sign-in
@@ -11,6 +11,7 @@ Finance application for managing secure member accounts, separate checking and s
 - Full transaction history with search and filtering
 - Monthly cash-flow reporting with net income and expenses
 - Expense categories with a monthly category-based spending summary
+- Invoice creation and status tracking
 
 ## Tech Stack
 - Java
@@ -21,11 +22,10 @@ Finance application for managing secure member accounts, separate checking and s
 - Maven
 
 ## How It Works
-The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every operation is recorded as a transaction. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date.
+The application follows a simple account workflow: a user creates an account and logs in with secure credentials, then views balances, records deposits and withdrawals, or transfers funds. Every banking operation is recorded as a transaction. Small-business users can also create invoices and track which are open, overdue, or paid. The dashboard summarizes monthly cash flow; transaction history can be searched and filtered by type and date.
 
 ## Getting Started
-### Prerequisites
-- PostgreSQL
+### Prerequisites: PostgreSQL
 
 ### Installation
 1. Clone the repository:

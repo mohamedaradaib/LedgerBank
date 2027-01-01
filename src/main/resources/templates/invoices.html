@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>LedgerBank | Invoices</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/ledgerbank.css}">
+</head>
+<body class="history-page">
+<nav class="navbar navbar-expand-lg navbar-custom">
+    <a class="navbar-brand" href="/dashboard">LedgerBank</a>
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="/transactions">Transactions</a></li>
+        <li class="nav-item"><a class="nav-link" href="/invoices">Invoices</a></li>
+        <li class="nav-item"><a class="nav-link" href="/credentials">Change Password</a></li>
+        <li class="nav-item">
+            <form method="post" th:action="@{/logout}" class="form-inline">
+                <button type="submit" class="nav-link">Logout</button>
+            </form>
+        </li>
+    </ul>
+</nav>
+
+<main class="history-main">
+    <header class="history-heading">
+        <div>
+            <div class="eyebrow">Small business tools</div>
+            <h1>Invoices</h1>
+        </div>
+        <p th:text="${#lists.size(invoices) == 1 ? '1 invoice' : #lists.size(invoices) + ' invoices'}">Invoices</p>
+    </header>
+
+    <section class="invoice-form-card" aria-labelledby="create-invoice-title">
+        <h2 id="create-invoice-title">Create an invoice</h2>
+        <form method="post" th:action="@{/invoices}" class="invoice-form">
+            <div class="form-group">
+                <label for="client-name">Client name</label>
+                <input id="client-name" class="form-control" type="text" name="clientName"
+                       maxlength="120" autocomplete="organization" th:value="${clientName}" required>
+            </div>
+            <div class="form-group">
+                <label for="invoice-description">Description</label>
+                <input id="invoice-description" class="form-control" type="text" name="description"
+                       maxlength="255" th:value="${description}" required>
+            </div>
+            <div class="form-group">
+                <label for="invoice-amount">Amount</label>
+                <input id="invoice-amount" class="form-control" type="number" name="amount"
+                       min="0.01" step="0.01" placeholder="0.00" th:value="${amount}" required>
+            </div>
+            <div class="form-group">
+                <label for="invoice-date">Invoice date</label>
+                <input id="invoice-date" class="form-control" type="date" name="invoiceDate"
+                       th:value="${invoiceDate}" required>
+            </div>
+            <div class="form-group">
+                <label for="due-date">Due date</label>
+                <input id="due-date" class="form-control" type="date" name="dueDate"
+                       th:value="${dueDate}" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Create invoice</button>
+        </form>
+    </section>
+
+    <p th:if="${error}" th:text="${error}" class="filter-error invoice-error" role="alert"></p>
+
+    <div class="table-responsive history-table-wrap">
+        <table class="table history-table invoice-table">
+            <thead>
+            <tr>
+                <th scope="col">Reference</th>
+                <th scope="col">Client / description</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Invoice date</th>
+                <th scope="col">Due date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(invoices)}">
+                <td class="history-empty" colspan="7">No invoices yet. Create one to track money owed to your business.</td>
+            </tr>
+            <tr th:each="invoice : ${invoices}">
+                <td th:text="${'INV-' + invoice.id}"></td>
+                <td>
+                    <strong th:text="${invoice.clientName}"></strong>
+                    <span class="invoice-description" th:text="${invoice.description}"></span>
+                </td>
+                <td th:text="${'$' + #numbers.formatDecimal(invoice.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td th:text="${#temporals.format(invoice.invoiceDate, 'MMM d, yyyy')}"></td>
+                <td th:text="${#temporals.format(invoice.dueDate, 'MMM d, yyyy')}"></td>
+                <td>
+                    <span class="invoice-status invoice-status-paid" th:if="${invoice.status.name() == 'PAID'}">Paid</span>
+                    <span class="invoice-status invoice-status-overdue"
+                          th:if="${invoice.status.name() == 'OPEN' and invoice.dueDate.isBefore(today)}">Overdue</span>
+                    <span class="invoice-status invoice-status-open"
+                          th:if="${invoice.status.name() == 'OPEN' and !invoice.dueDate.isBefore(today)}">Open</span>
+                </td>
+                <td>
+                    <form th:if="${invoice.status.name() == 'OPEN'}" method="post"
+                          th:action="@{/invoices/{id}/mark-paid(id=${invoice.id})}">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Mark paid</button>
+                    </form>
+                    <span th:if="${invoice.status.name() == 'PAID'}" class="invoice-action-complete">Complete</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="mt-3"><a href="/dashboard" class="font-weight-bold">&larr; Back to dashboard</a></p>
+    <p class="invoice-note">Invoice status is tracked here; marking an invoice paid does not move money or change account balances.</p>
+</main>
+<footer class="app-footer">
+    <p><a href="#">&copy; 2026 LedgerBank, Inc. | </a><a href="#">About</a> | <a href="#">Terms of Service</a> | <a href="#" target="_blank" rel="noopener noreferrer">Privacy Policy</a> | <a href="#">Security</a> | <a href="#">Disclosure</a></p>
+</footer>
+</body>
+</html>
